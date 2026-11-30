@@ -1,0 +1,85 @@
+{% load i18n static %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% translate "Log in" %} · testu.eu</title>
+  {# Versions are pinned: update the integrity hashes together with them. #}
+  <link rel="stylesheet" crossorigin="anonymous"
+    href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css"
+    integrity="sha384-HphS8cQyN+eYiJ5PMbzShG6qZdRtvHPVLPkYb8JwMkmNgaIxrFVDhQe3jIbq3EZ2">
+  <link rel="stylesheet" crossorigin="anonymous"
+    href="https://cdn.jsdelivr.net/npm/beercss@3.11.33/dist/cdn/beer.min.css"
+    integrity="sha384-3mU6hJAMZxqlWZcpfbkJRczCVaPQYWD6WE4j02MvvS26W3DhIG8rehGsjd/XAElG">
+  <script type="module" crossorigin="anonymous"
+    src="https://cdn.jsdelivr.net/npm/beercss@3.11.33/dist/cdn/beer.min.js"
+    integrity="sha384-W17lvgfxs2zm6XZN7cZLLTVYAgG7J0cKYXIdV4hZrdQSUAmB1dZJmSFJieTQzN9N"></script>
+  <link rel="stylesheet" href="{% static 'theme.css' %}">
+  <style>
+    body { width: 100%; }
+    form { max-width: 30em; margin: 0 auto 3rem; padding: 1em; }
+    .sign-up { max-width: 30em; margin: 0 auto; }
+  </style>
+</head>
+
+<body class="background">
+  <p class="center-align" style="padding: 10vh 0 5vh;">
+    <a href="{{ frontend_url }}/{{ LANGUAGE_CODE }}/">
+      <img height="100" src="{% static 'testu_logo.png' %}" alt="testu.eu">
+    </a>
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    {% if "verified" in request.GET %}
+      <article class="primary-container">{% translate "Your e-mail is verified! You can now log in." %}</article>
+      <div class="medium-space"></div>
+    {% elif "reset" in request.GET %}
+      <article class="primary-container">{% translate "Your password was successfully reset" %}</article>
+      <div class="medium-space"></div>
+    {% endif %}
+
+    {% for error in form.non_field_errors %}
+      <article class="error" role="alert">{{ error }}</article>
+      <div class="medium-space"></div>
+    {% endfor %}
+
+    {% with field=form.username %}
+    <div class="field label prefix border{% if field.errors %} invalid{% endif %}">
+      <i class="mdi mdi-account"></i>
+      {{ field }}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+    </div>
+    {% endwith %}
+
+    {% with field=form.password %}
+    <div class="field label prefix border{% if field.errors %} invalid{% endif %}">
+      <i class="mdi mdi-lock"></i>
+      {{ field }}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+    </div>
+    {% endwith %}
+
+    <nav class="right-align">
+      <a class="link" href="{{ frontend_url }}/{{ LANGUAGE_CODE }}/reset-password{% if form.username.value %}?email={{ form.username.value|urlencode }}{% endif %}">
+        {% translate "Password reset" %}
+      </a>
+    </nav>
+    <div class="small-space"></div>
+
+    <button type="submit" class="responsive small-round large small-elevate bold">
+      {% translate "Log in" %}
+    </button>
+  </form>
+
+  <article class="sign-up center-align no-elevate">
+    <p>{% translate "You don’t have an account yet?" %}</p>
+    <a class="button small-round orange5 black-text" href="{{ frontend_url }}/{{ LANGUAGE_CODE }}/signup">{% translate "Sign up" %}</a>
+  </article>
+</body>
+</html>

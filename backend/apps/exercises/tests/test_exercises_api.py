@@ -120,7 +120,7 @@ class TestWrite:
 
     def test_create_anonymous(self, client):
         response = client.post(LIST_URL, self.payload, format="json")
-        assert response.status_code == HTTPStatus.UNAUTHORIZED
+        assert response.status_code == HTTPStatus.FORBIDDEN
 
     def test_create(self, logged_client):
         response = logged_client.post(LIST_URL, self.payload, format="json")
@@ -163,7 +163,7 @@ class TestWrite:
 class TestLike:
     def test_anonymous(self, client, exercise):
         response = client.post(detail_url(exercise, "like"))
-        assert response.status_code == HTTPStatus.UNAUTHORIZED
+        assert response.status_code == HTTPStatus.FORBIDDEN
 
     def test_like_then_unlike(self, logged_client, exercise):
         url = detail_url(exercise, "like")

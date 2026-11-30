@@ -75,7 +75,7 @@ class TestReports:
 
     def test_anonymous(self, client, exercise):
         data = {"exercise": exercise.lid, "nature": "mistake"}
-        assert client.post(self.url, data).status_code == HTTPStatus.UNAUTHORIZED
+        assert client.post(self.url, data).status_code == HTTPStatus.FORBIDDEN
 
     def test_list_not_allowed(self, logged_client):
         assert logged_client.get(self.url).status_code == HTTPStatus.METHOD_NOT_ALLOWED

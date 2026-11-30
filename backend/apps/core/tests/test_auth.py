@@ -3,16 +3,15 @@ from http import HTTPStatus
 
 import pytest
 from allauth.account.models import EmailAddress
-from django.conf import settings
 from django.urls import reverse
+from rest_framework.test import APIClient
 
 from apps.core.factories import PASSWORD
 from apps.core.models import User
 
 pytestmark = pytest.mark.django_db
 
-ACCESS_COOKIE = settings.REST_AUTH["JWT_AUTH_COOKIE"]
-REFRESH_COOKIE = settings.REST_AUTH["JWT_AUTH_REFRESH_COOKIE"]
+SESSION_COOKIE = "sessionid"
 
 
 @pytest.fixture
@@ -24,6 +23,8 @@ def verified_user(user):
 
 
 class TestLogin:
+    """dj-rest-auth's endpoint, which opens a Django session (SESSION_LOGIN)."""
+
     url = reverse("auth:rest_login")
 
     def test_get_not_allowed(self, client):
@@ -32,26 +33,26 @@ class TestLogin:
     def test_email_not_verified(self, client, user):
         response = client.post(self.url, {"email": user.email, "password": PASSWORD})
         assert response.status_code == HTTPStatus.BAD_REQUEST
-        assert ACCESS_COOKIE not in response.cookies
+        assert SESSION_COOKIE not in response.cookies
 
-    def test_successful_login_sets_jwt_cookies(self, client, verified_user):
+    def test_successful_login_opens_session(self, client, verified_user):
         user = verified_user
         response = client.post(self.url, {"email": user.email, "password": PASSWORD})
-        assert response.status_code == HTTPStatus.OK
-        assert response.data["user"]["username"] == user.username
-        assert ACCESS_COOKIE in response.cookies
-        assert REFRESH_COOKIE in response.cookies
+        # Neither token nor JWT: dj-rest-auth has nothing to return
+        assert response.status_code == HTTPStatus.NO_CONTENT
+        assert SESSION_COOKIE in response.cookies
+        assert int(client.session["_auth_user_id"]) == user.pk
 
     def test_login_is_case_insensitive(self, client, verified_user):
         email = verified_user.email.upper()
         response = client.post(self.url, {"email": email, "password": PASSWORD})
-        assert response.status_code == HTTPStatus.OK
+        assert response.status_code == HTTPStatus.NO_CONTENT
 
     def test_wrong_password(self, client, verified_user):
         data = {"email": verified_user.email, "password": "wrong"}
         response = client.post(self.url, data)
         assert response.status_code == HTTPStatus.BAD_REQUEST
-        assert ACCESS_COOKIE not in response.cookies
+        assert SESSION_COOKIE not in response.cookies
 
     def test_inactive_user(self, client, verified_user):
         verified_user.is_active = False
@@ -60,26 +61,27 @@ class TestLogin:
         response = client.post(self.url, data)
         assert response.status_code == HTTPStatus.BAD_REQUEST
 
-    def test_jwt_cookie_authenticates_next_requests(self, client, verified_user):
+    def test_session_authenticates_next_requests(self, client, verified_user):
         user = verified_user
         client.post(self.url, {"email": user.email, "password": PASSWORD})
         response = client.get(reverse("auth:rest_user_details"))
         assert response.status_code == HTTPStatus.OK
         assert response.data["email"] == user.email
 
-    def test_logout_deletes_cookies(self, client, verified_user):
+    def test_logout_ends_session(self, client, verified_user):
         user = verified_user
         client.post(self.url, {"email": user.email, "password": PASSWORD})
         response = client.post(reverse("auth:rest_logout"))
         assert response.status_code == HTTPStatus.OK
-        assert response.cookies[ACCESS_COOKIE].value == ""
+        details = client.get(reverse("auth:rest_user_details"))
+        assert details.status_code == HTTPStatus.FORBIDDEN
 
 
 class TestUserDetails:
     url = reverse("auth:rest_user_details")
 
     def test_user_logged_out(self, client):
-        assert client.get(self.url).status_code == HTTPStatus.UNAUTHORIZED
+        assert client.get(self.url).status_code == HTTPStatus.FORBIDDEN
 
     def test_user_logged_in(self, logged_client):
         user = logged_client.user
@@ -108,12 +110,19 @@ class TestUserDetails:
         user.refresh_from_db()
         assert getattr(user, field) != "new@example.com"
 
+    def test_unsafe_request_requires_csrf_token(self, user):
+        client = APIClient(enforce_csrf_checks=True)
+        client.force_login(user)
+        response = client.patch(self.url, {"data": {}}, format="json")
+        assert response.status_code == HTTPStatus.FORBIDDEN
+        assert "CSRF" in response.data["detail"]
+
 
 class TestDeleteAccount:
     url = reverse("delete_account")
 
     def test_logged_out(self, client):
-        assert client.delete(self.url).status_code == HTTPStatus.UNAUTHORIZED
+        assert client.delete(self.url).status_code == HTTPStatus.FORBIDDEN
 
     def test_delete_own_account(self, logged_client, user_factory):
         other = user_factory()

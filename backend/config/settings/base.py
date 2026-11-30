@@ -1,4 +1,3 @@
-from datetime import timedelta
 from pathlib import Path
 
 from decouple import AutoConfig, Config, Csv, RepositorySecret
@@ -8,7 +7,8 @@ from config.decouple import NamedEmail
 config = Config(RepositorySecret()) if Path("/run/secrets/").exists() else AutoConfig()
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+CONFIG_DIR = Path(__file__).parent.parent
+BASE_DIR = CONFIG_DIR.parent
 
 SECRET_KEY = config("SECRET_KEY")
 DEBUG = config("DEBUG", default=False, cast=bool)
@@ -16,10 +16,23 @@ DEBUG = config("DEBUG", default=False, cast=bool)
 ADMINS = config("ADMINS", cast=Csv(NamedEmail()), default=None)
 
 TIME_ZONE = "Europe/Bratislava"
-LANGUAGE_COOKIE_NAME = "lang"
+
+LANGUAGE_COOKIE_NAME = "lang"  # set by the Nuxt app (ui/i18n/nuxti18n.ts)
+
+# The Nuxt app, e.g. "https://www.testu.eu". Empty when it is served on the same
+# origin as Django (dev proxy, see ui/nuxt.config.ts).
+FRONTEND_URL = config("FRONTEND_URL", default="")
+
+# Domain of the session, CSRF and language cookies, e.g. ".testu.eu" to share
+# them between www.testu.eu (Nuxt) and api.testu.eu (Django).
+COOKIE_DOMAIN = config("COOKIE_DOMAIN", default=None)
+SESSION_COOKIE_DOMAIN = CSRF_COOKIE_DOMAIN = LANGUAGE_COOKIE_DOMAIN = COOKIE_DOMAIN
 
 AUTH_USER_MODEL = "core.User"
 AUTHENTICATION_BACKENDS = ["apps.core.auth.EmailBackend"]
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "/"  # relative to FRONTEND_URL, see apps.core.views.LoginView
 
 ACCOUNT_ADAPTER = "apps.core.auth.CustomAdapter"
 ACCOUNT_AUTHENTICATION_METHOD = "email"
@@ -44,6 +57,7 @@ if "emaillabs" in EMAIL_BACKEND:
         "EMAILLABS_SECRET_KEY": config("EMAILLABS_SECRET_KEY"),
     }
 
+STATICFILES_DIRS = [CONFIG_DIR / "static"]
 STATIC_URL = "/assets/static/"
 STATIC_ROOT = config("STATIC_ROOT", default=str(BASE_DIR / "assets/static/"))
 MEDIA_URL = "/assets/media/"
@@ -72,7 +86,6 @@ INSTALLED_APPS = [
     "django_extensions",
     "django_filters",
     "rest_framework",
-    "rest_framework.authtoken",
     "dj_rest_auth",
     "dj_rest_auth.registration",
     "corsheaders",
@@ -147,7 +160,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "dj_rest_auth.jwt_auth.JWTCookieAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",
@@ -160,13 +173,11 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
     "PAGE_SIZE": 300,
 }
-SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
-}
+# Authentication is done with the Django session only (login page:
+# apps.core.views.LoginView). No auth token nor JWT.
 REST_AUTH = {
-    "USE_JWT": True,
-    "JWT_AUTH_COOKIE": "jwt-access",
-    "JWT_AUTH_REFRESH_COOKIE": "jwt-refresh",
+    "SESSION_LOGIN": True,
+    "TOKEN_MODEL": None,
     "USER_DETAILS_SERIALIZER": "apps.core.serializers.UserSerializer",
 }
 

@@ -34,7 +34,7 @@ class TestExams:
 
     def test_create_anonymous(self, client, exercise):
         data = {"name": "Exam", "exercise_lid": exercise.lid}
-        assert client.post(EXAMS_URL, data).status_code == HTTPStatus.UNAUTHORIZED
+        assert client.post(EXAMS_URL, data).status_code == HTTPStatus.FORBIDDEN
 
     def test_create(self, logged_client, exercise):
         data = {"name": "Exam", "exercise_lid": exercise.lid, "accept_submission": True}
@@ -71,7 +71,7 @@ class TestExams:
 class TestExamSubmissions:
     def test_anonymous(self, client, exam):
         response = client.get(exam_url(exam, "submissions"))
-        assert response.status_code == HTTPStatus.UNAUTHORIZED
+        assert response.status_code == HTTPStatus.FORBIDDEN
 
     def test_not_the_author(self, logged_client, exam_factory):
         exam = exam_factory()  # created by another user
@@ -90,7 +90,7 @@ class TestExamSubmissions:
 
 class TestSubmissions:
     def test_list_anonymous(self, client):
-        assert client.get(SUBMISSIONS_URL).status_code == HTTPStatus.UNAUTHORIZED
+        assert client.get(SUBMISSIONS_URL).status_code == HTTPStatus.FORBIDDEN
 
     def test_list_own_only(self, logged_client, submission_factory):
         own = submission_factory(created_by=logged_client.user)
@@ -117,7 +117,7 @@ class TestSubmissions:
     def test_create_anonymous_without_guest(self, client, exam):
         data = {"exam_lid": exam.lid, "exercise_lid": None, "exercise": {}}
         response = client.post(SUBMISSIONS_URL, data, format="json")
-        assert response.status_code == HTTPStatus.UNAUTHORIZED
+        assert response.status_code == HTTPStatus.FORBIDDEN
 
     def test_create_as_user(self, logged_client, exercise):
         data = {"exam_lid": None, "exercise_lid": exercise.lid, "exercise": {}}
