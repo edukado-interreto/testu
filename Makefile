@@ -6,24 +6,23 @@ run:
 	docker compose up --build
 
 migrate:
-	$(django) make migrate
+	$(django) just migrate
 
 migrations:
-	$(django) make migrations
-	isort backend/apps
-	black backend/apps
+	$(django) just migrations
+	just --justfile backend/justfile format
 
 test:
-	$(django) poetry run pytest -Wi --reuse-db --cov-report=xml --cov-report=term:skip-covered --cov=apps
+	$(django) just test --reuse-db
 
 superuser:
-	$(django) make superuser
+	$(django) just superuser
 
 urls:
-	$(django) make urls
+	$(django) just urls
 
 shell:
-	$(django) make shell
+	$(django) just shell
 
 pdb-shell:
 	docker attach testu-django-1

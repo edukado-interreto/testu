@@ -4,12 +4,13 @@ services:
   django:
     build:
       context: backend
+      dockerfile: Containerfile
       target: development
     restart: on-failure
     volumes:
-      - ./backend:/src:z
-      - .assets:/src/assets:z
-    working_dir: /src
+      - ./backend:/backend:z
+      - .assets:/backend/assets:z
+    working_dir: /backend
     environment:
       DJANGO_PORT: "${DJANGO_PORT}"
     depends_on:
@@ -24,7 +25,7 @@ services:
       - 8092:8092
     stdin_open: true
     command: >
-      sh -c "make migrate && make run"
+      just run
 
   postgres:
     image: postgres:14-alpine
