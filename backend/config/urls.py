@@ -7,7 +7,7 @@ from django.urls import include, path
 from django.views.generic import RedirectView, TemplateView
 from rest_framework.routers import DefaultRouter
 
-from apps.core.views import DeleteAccount
+from apps.core.views import DeleteAccount, LoginView
 from apps.exercises.views import (
     CreatedByViewSet,
     ExamViewSet,
@@ -31,6 +31,7 @@ router.register("tags", TagViewSet, basename="tag")
 
 urlpatterns = (
     [
+        path("auth/login/", LoginView.as_view(), name="login"),
         path(
             "api/auth/register/",
             include("dj_rest_auth.registration.urls"),

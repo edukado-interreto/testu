@@ -1,14 +1,15 @@
 import i18n from "./i18n/nuxti18n"
 
 const DJANGO_HOST = "http://django:8000"
-const BACKEND_URLS = ["api", "admin", "assets", "__debug__"]
+const BACKEND_URLS = ["api", "admin", "assets", "auth", "__debug__"]
 const devProxy = Object.fromEntries(
+  // {"/api": "http://django:8000/api", …}
   BACKEND_URLS.map((url) => [`/${url}`, `${DJANGO_HOST}/${url}`])
 )
 
 export default defineNuxtConfig({
   build: { transpile: ["vuetify"] },
-  compatibilityDate: "2025-04-06",
+  compatibilityDate: "2025-09-06",
   css: [
     "vuetify/lib/styles/main.sass",
     "@/assets/vuetify/settings.scss",
@@ -20,13 +21,4 @@ export default defineNuxtConfig({
   modules: ["@nuxtjs/i18n", "@pinia/nuxt"],
   nitro: { devProxy },
   runtimeConfig: { public: { apiBase: "" } }, // or NUXT_PUBLIC_API_BASE
-  // vite: {
-  //   css: {
-  //     preprocessorOptions: {
-  //       scss: {
-  //         additionalData: '@forward "~/assets/vuetify/settings.scss";',
-  //       },
-  //     },
-  //   },
-  // },
 })

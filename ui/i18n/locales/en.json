@@ -185,14 +185,9 @@
     "already_registered": "Already have an account?",
     "check_inbox": "Please check your inbox to confirm your registration.",
     "email": "E-mail",
-    "email_is_verified": "Your e-mail is verified! You can now log in.",
-    "login": "Login",
     "mail_invalid": "E-mail must be valid",
-    "no_account_yet": "You don’t have an account yet?",
-    "page_title": "Login",
     "password": "Password",
     "password_reset": "Password reset",
-    "password_reset_done": "Your password was successfully reset",
     "password_reset_sent": "A link was sent to your email address to reset your password.",
     "required_field": "Required field",
     "resend_link": "Resend link",
@@ -320,7 +315,7 @@
         "name": "Questions about a video, open answer"
       },
       "sorting_pictures": {
-        "code": "{'{img:one_circle.png}'}\n\n{'{img:two_circles.png}'}\n\n{'{img:three_circles.png}'}",
+        "code": "{'{img:one_circle.png}'} == 1\n\n{'{img:two_circles.png}'} == 2\n\n{'{img:three_circles.png}'} == 3",
         "name": "Sorting pictures"
       }
     },

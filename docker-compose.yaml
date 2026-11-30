@@ -24,7 +24,7 @@ services:
       - 8092:8092
     stdin_open: true
     command: >
-      sh -c "make migrate && make run"
+      sh -c "make migrate && make runserver"
 
   postgres:
     image: postgres:14-alpine
@@ -47,9 +47,8 @@ services:
       - internal
     tty: true
     ports:
-      - 80:3000
+      - 80:${VUE_PORT}
       - 24678:24678
-    tmpfs: /tmp  # https://github.com/nuxt/nuxt/issues/13587#issuecomment-1451481510
     command: >
       sh -c "npm install && npm run dev"
 

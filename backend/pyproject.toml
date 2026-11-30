@@ -13,24 +13,23 @@ profile = "black"
 ignore = ["E731"] # lambda/def
 
 [tool.poetry.dependencies]
-python = "~3.12"
+python = "~3.14"
 dj-rest-auth = { extras = ["with-social"], version = "~7" }
-django = "~5.1"
+django = "^5.2"
 django-allauth = "^0.61.1"
 django-anymail = { extras = ["sendgrid"], version = "~12" }
 django-cors-headers = "^4.5.0"
 django-extensions = "^3.2.3"
 django-filter = "^24.3"
 djangorestframework = "^3.15"
-djangorestframework-simplejwt = { extras = ["crypto"], version = "^5.3.0" }
-psycopg = { extras = ["binary"], version = "^3.2.3" }
+psycopg = { extras = ["binary"], version = "^3.3" }
 python-decouple = "^3.8"
 gunicorn = "~23"
 whitenoise = "^6.8.2"
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
 black = "24.10.0"
-django-stubs = "~5.1"
+django-stubs = "~5.2"
 djhtml = "~3"
 faker = "^33.0.0"
 flake8 = "^7.1.1"
