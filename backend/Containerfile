@@ -1,0 +1,150 @@
+# syntax=docker/dockerfile:1
+ARG PYTHON_VERSION=3.12
+ARG UV_VERSION=0.13.9
+
+FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv-cli
+
+
+
+# --- RUNTIME BASE (no uv) ---
+FROM python:${PYTHON_VERSION}-alpine AS runtime-base
+
+ARG HOME=/backend
+ENV VIRTUAL_ENV=/opt/venv
+ENV HOME=$HOME \
+    PATH="$VIRTUAL_ENV/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+RUN ln -s /bin/ash /bin/bash
+RUN apk add --no-cache just
+
+
+# --- DEV BASE (with uv) ---
+FROM ghcr.io/astral-sh/uv:${UV_VERSION}-python${PYTHON_VERSION}-alpine AS base
+
+ARG HOME=/backend
+ENV VIRTUAL_ENV=/opt/venv
+ENV HOME=$HOME \
+    PATH="$VIRTUAL_ENV/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    UV_PROJECT_ENVIRONMENT=$VIRTUAL_ENV
+
+RUN ln -s /bin/ash /bin/bash
+RUN apk add --no-cache just
+
+
+
+# --- BUILDER STAGE (runtime deps) ---
+FROM ghcr.io/astral-sh/uv:${UV_VERSION}-python${PYTHON_VERSION}-alpine AS builder
+
+ARG HOME=/backend
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/opt/venv
+
+WORKDIR $HOME
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --frozen --no-dev --no-install-project
+
+
+# --- SLIM VENV STAGE ---
+# Rebuilt only when dependencies change. The packages’ static files are
+# collected in the static stage, and Django only reads compiled .mo files.
+FROM builder AS venv-slim
+
+RUN find /opt/venv -name "*.po" -delete && \
+    find /opt/venv/lib -type d -name static -prune \
+        ! -exec test -e {}/__init__.py \; -exec rm -rf {} +
+
+
+# --- DEVELOPMENT STAGE ---
+FROM base AS development
+
+COPY --from=builder $VIRTUAL_ENV $VIRTUAL_ENV
+
+RUN --mount=from=uv-cli,source=/uv,target=/bin/uv \
+    --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --frozen --no-install-project
+
+WORKDIR $HOME
+
+
+
+# --- STATIC STAGE ---
+# collectstatic with the full venv
+FROM runtime-base AS static
+
+ENV STATIC_ROOT=/assets/static
+
+COPY --from=builder $VIRTUAL_ENV $VIRTUAL_ENV
+COPY . $HOME/
+
+WORKDIR $HOME
+
+# The project's code is precompiled, like the venv (UV_COMPILE_BYTECODE).
+RUN SECRET_KEY="collectstatic" POSTGRES_PASSWORD="collectstatic" \
+    python manage.py collectstatic -v 2 --noinput && \
+    python -m compileall -q .
+
+
+
+# --- PRODUCTION STAGE ---
+FROM runtime-base AS production
+
+# On ikso.net: compose
+ARG USER_ID=1030
+# On ikso.net: www-data
+ARG GROUP_ID=33
+ARG GIT_BRANCH=no-branch
+ARG COMMIT_HASH=no-hash
+
+ENV USER=dj \
+    USER_ID=$USER_ID \
+    GROUP_ID=$GROUP_ID \
+    TESTU_GIT_BRANCH=$GIT_BRANCH \
+    TESTU_COMMIT_HASH=$COMMIT_HASH \
+    DJANGO_SETTINGS_MODULE=config.settings.production \
+    STATIC_ROOT=/assets/static \
+    MEDIA_ROOT=/assets/media
+
+# Backpressure 8 = 4 WSGI threads, avoids Granian's warning about too many threads.
+# Static route must match STATIC_URL, files are cached for a day.
+# Uploaded files (MEDIA_ROOT) should be mounted as a volume on /assets/media.
+ENV GRANIAN_INTERFACE=wsgi \
+    GRANIAN_HOST=0.0.0.0 \
+    GRANIAN_PORT=8000 \
+    GRANIAN_LOG_ACCESS_ENABLED=true \
+    GRANIAN_BACKPRESSURE=8 \
+    GRANIAN_WORKERS=2 \
+    GRANIAN_WORKERS_LIFETIME=6h \
+    GRANIAN_RESPAWN_FAILED_WORKERS=true \
+    GRANIAN_STATIC_PATH_ROUTE=/assets/static \
+    GRANIAN_STATIC_PATH_MOUNT=/assets/static \
+    GRANIAN_STATIC_PATH_EXPIRES=86400
+
+RUN \
+addgroup -g $GROUP_ID $USER && \
+adduser -D -H -h $HOME -u $USER_ID -G $USER $USER && \
+install --directory -o $USER -g $USER -m 0755 /assets /assets/media
+
+# Root-owned (read-only for the app user) and --link makes the layer
+# independent of the base layers, so it stays reusable when the base changes.
+COPY --link --from=venv-slim $VIRTUAL_ENV $VIRTUAL_ENV
+
+COPY --from=static $HOME $HOME
+COPY --from=static --chown=$USER:$GROUP_ID /assets/static /assets/static
+
+WORKDIR $HOME
+
+USER $USER
+
+EXPOSE 8000
+
+CMD ["granian", "config.wsgi:application"]

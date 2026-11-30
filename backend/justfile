@@ -1,0 +1,73 @@
+# Inside the container (or an activated venv) the tools are already in PATH,
+# elsewhere they are run through uv.
+uv_run := if env("VIRTUAL_ENV", "") == "" { "uv run " } else { "" }
+django := uv_run + "python manage.py"
+port := env("DJANGO_PORT", "8000")
+
+default:
+    @just --list
+
+# Install dependencies, migrate and create a superuser
+init: install migrate superuser
+
+[group('uv')]
+install:
+    uv sync --locked
+
+[group('uv')]
+update:
+    uv lock --upgrade
+
+# Migrate, then serve with auto-reload
+[group('django')]
+run: migrate
+    {{ uv_run }}granian --interface wsgi --host 0.0.0.0 --port {{ port }} --reload \
+        config.wsgi:application
+
+[group('django')]
+shell:
+    @{{ django }} shell_plus
+
+[group('django')]
+migrate *args:
+    @{{ django }} migrate {{ args }}
+
+[group('django')]
+migrations *args:
+    @{{ django }} makemigrations {{ args }}
+
+[group('django')]
+superuser:
+    @{{ django }} createsuperuser
+
+[group('django')]
+urls:
+    @{{ django }} show_urls
+
+[group('qa')]
+test *args:
+    {{ uv_run }}pytest {{ args }}
+
+# Tests with an HTML coverage report in htmlcov/
+[group('qa')]
+coverage *args:
+    {{ uv_run }}pytest --cov-report=html {{ args }}
+
+[group('qa')]
+typecheck:
+    {{ uv_run }}zuban check apps config
+    {{ uv_run }}ty check apps config
+
+[group('qa')]
+lint:
+    {{ uv_run }}ruff check
+    {{ uv_run }}ruff format --check
+
+[group('qa')]
+format:
+    {{ uv_run }}ruff check --fix
+    {{ uv_run }}ruff format
+
+# Everything the CI checks
+[group('qa')]
+check: lint typecheck test

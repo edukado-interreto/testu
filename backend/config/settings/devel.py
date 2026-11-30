@@ -1,4 +1,4 @@
-from .base import *  # noqa
+from .base import *
 
 SHELL_PLUS_IMPORTS = [
     "from apps.core.factories import UserFactory",

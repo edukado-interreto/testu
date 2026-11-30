@@ -1,14 +1,11 @@
 from datetime import timedelta
 from random import choices
 from string import digits
+from typing import ClassVar
 
 from django.contrib.auth.hashers import make_password
-from django.contrib.auth.models import (
-    AbstractBaseUser,
-    PermissionsMixin,
-    UnicodeUsernameValidator,
-    UserManager,
-)
+from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin, UserManager
+from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.db import models
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -31,13 +28,14 @@ class EmailUserManager(UserManager):
         user.save(using=self._db)
         return user
 
+    # The username is ignored by _create_user, but required by UserManager
     def create_user(self, username=None, email=None, password=None, **extra_fields):
-        return super().create_user(username, email, password, **extra_fields)
+        return super().create_user(username or "", email, password, **extra_fields)
 
     def create_superuser(
         self, username=None, email=None, password=None, **extra_fields
     ):
-        return super().create_superuser(username, email, password, **extra_fields)
+        return super().create_superuser(username or "", email, password, **extra_fields)
 
 
 class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
@@ -61,7 +59,7 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     )
     date_joined = models.DateTimeField("date joined", default=timezone.now)
 
-    objects = EmailUserManager()
+    objects: ClassVar[EmailUserManager] = EmailUserManager()
 
     EMAIL_FIELD = USERNAME_FIELD = "email"
 
@@ -71,7 +69,7 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
 
     def clean(self):
         super().clean()
-        self.email = self.__class__.objects.normalize_email(self.email)
+        self.email = EmailUserManager.normalize_email(self.email)
 
     def get_full_name(self):
         return self.email
