@@ -1,3 +1,5 @@
+from contextlib import suppress
+
 from django.contrib.auth import get_user_model
 from django.core.mail import mail_admins, send_mail
 from django.db import models
@@ -13,7 +15,13 @@ from apps.core.utils import long_id
 User = get_user_model()
 
 
-CEFR = models.IntegerChoices("CEFR", "A1 A2 B1 B2 C1 C2")
+class CEFR(models.IntegerChoices):
+    A1 = 1
+    A2 = 2
+    B1 = 3
+    B2 = 4
+    C1 = 5
+    C2 = 6
 
 
 class Tag(TimeStampedModel):
@@ -110,7 +118,10 @@ class Submission(TimeStampedModel):
     created_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, blank=True, null=True
     )
-    guest = models.CharField("guest", max_length=100, blank=True, null=True)
+    # Changing it requires a data migration (NULL → "")
+    guest = models.CharField(  # noqa: DJ001
+        "guest", max_length=100, blank=True, null=True
+    )
     exercise = models.ForeignKey(
         Exercise, on_delete=models.SET_NULL, null=True, blank=True
     )
@@ -205,10 +216,10 @@ class Report(TimeStampedModel):
         author = self.exercise.created_by
         text = render_to_string("emails/mistake_body.txt", {"report": self})
         return send_mail(
-            subject=f"{ self.user.username } think you made a mistake",
+            subject=f"{self.user.username} think you made a mistake",
             message=text,
             from_email=None,
-            recipient_list=[f"{author.username} <{ author.email }>"],
+            recipient_list=[f"{author.username} <{author.email}>"],
             fail_silently=False,
         )
 
@@ -216,7 +227,7 @@ class Report(TimeStampedModel):
         with translation.override("eo"):
             text = render_to_string("emails/misuse_body.txt", {"report": self})
             return mail_admins(
-                subject=f"Misuse: { self.user.username } reported an exercise",
+                subject=f"Misuse: {self.user.username} reported an exercise",
                 message=text,
                 fail_silently=False,
             )
@@ -229,7 +240,6 @@ def report_by_email(sender, instance, *args, **kwargs):
 
 @receiver(post_delete, sender=UploadedFile)
 def post_save_image(sender, instance, *args, **kwargs):
-    try:
+    # The instance is already deleted, the file must not block it
+    with suppress(Exception):
         instance.file.delete(save=False)
-    except Exception:
-        pass

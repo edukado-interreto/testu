@@ -1,11 +1,10 @@
 from urllib.parse import urljoin
 
+from allauth.account.adapter import DefaultAccountAdapter
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.sites.models import Site
 from django.urls import reverse
-
-from allauth.account.adapter import DefaultAccountAdapter
 
 UserModel = get_user_model()
 

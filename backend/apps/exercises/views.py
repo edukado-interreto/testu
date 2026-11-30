@@ -95,9 +95,8 @@ class IsAuthenticatedOrGuest(IsAuthenticated):
     def has_permission(self, request, view):
         has_guest = bool(request.data.get("guest"))
 
-        if view.action == "create":
-            if has_guest:
-                return True
+        if view.action == "create" and has_guest:
+            return True
 
         return super().has_permission(request, view)
 

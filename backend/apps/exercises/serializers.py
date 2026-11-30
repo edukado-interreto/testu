@@ -16,7 +16,7 @@ User = get_user_model()
 
 class LidField(serializers.SlugRelatedField):
     def __init__(self, model, **kwargs):
-        return super().__init__(
+        super().__init__(
             slug_field="lid", queryset=model._default_manager.all(), **kwargs
         )
 

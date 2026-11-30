@@ -1,14 +1,15 @@
+from typing import Any
 from urllib.parse import urljoin
 
 from anymail.backends.base_requests import AnymailRequestsBackend, RequestsPayload
 from anymail.exceptions import AnymailConfigurationError
 from anymail.message import AnymailRecipientStatus
 from anymail.utils import (
+    UNSET,
     Attachment,
     EmailAddress,
     get_anymail_setting,
     merge_dicts_shallow,
-    UNSET,
 )
 
 from apps.core.mail.utils import nested_urlencode
@@ -44,7 +45,6 @@ class EmailBackend(AnymailRequestsBackend):
 
     def __init__(self, **kwargs):
         """Init options from Django settings"""
-        esp_name = self.esp_name
         self.smtp_account: str = self._conf("smtp_account", kwargs=kwargs)
         self.app_key: str = self._conf("app_key", kwargs=kwargs)
         self.secret_key: str = self._conf("secret_key", kwargs=kwargs)
@@ -81,9 +81,8 @@ class EmailBackend(AnymailRequestsBackend):
                 response.reason = reason
                 super().raise_for_status(response, payload, message)
 
-        if response.status_code == 500:
-            if reason := data.get("message"):
-                response.reason = reason
+        if response.status_code == 500 and (reason := data.get("message")):
+            response.reason = reason
         super().raise_for_status(response, payload, message)
 
     @classmethod
@@ -107,6 +106,8 @@ class EmailBackend(AnymailRequestsBackend):
 
 
 class EmaillabsPayload(RequestsPayload):
+    data: dict[str, Any]
+
     def __init__(self, message, defaults, backend, *args, **kwargs):
         super().__init__(message, defaults, backend, *args, **kwargs)
         self.all_recipients = []  # used for backend.parse_recipient_status
@@ -193,11 +194,9 @@ class EmaillabsPayload(RequestsPayload):
             inline = {"inline": ON} if attachment.inline else {}
             self.data.setdefault("files", {}).update(
                 {
-                    **{
-                        "name": attachment.name or "",
-                        "content": attachment.b64content,
-                        "mime": attachment.mimetype,
-                    },
+                    "name": attachment.name or "",
+                    "content": attachment.b64content,
+                    "mime": attachment.mimetype,
                     **inline,
                 }
             )

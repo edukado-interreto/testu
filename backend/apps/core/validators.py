@@ -1,7 +1,7 @@
 from importlib import import_module
 
 from django.conf import settings
-from rest_framework.validators import ValidationError
+from rest_framework.exceptions import ValidationError
 
 PASSWORD_VALIDATORS = [
     getattr(import_module(m[0]), m[1])()
