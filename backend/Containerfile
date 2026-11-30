@@ -32,7 +32,8 @@ ENV HOME=$HOME \
     UV_PROJECT_ENVIRONMENT=$VIRTUAL_ENV
 
 RUN ln -s /bin/ash /bin/bash
-RUN apk add --no-cache just
+# gettext: makemessages and compilemessages (just messages)
+RUN apk add --no-cache just gettext
 
 
 

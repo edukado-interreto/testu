@@ -17,6 +17,26 @@ ADMINS = config("ADMINS", cast=Csv(NamedEmail()), default=None)
 
 TIME_ZONE = "Europe/Bratislava"
 
+# Same locales as the Nuxt app (ui/i18n/i18n.config.ts)
+LANGUAGE_CODE = "en"
+LANGUAGES = [
+    ("cs", "Čeština"),
+    ("cy", "Cymraeg"),
+    ("de", "Deutsch"),
+    ("dsb", "Dolnoserbšćina"),
+    ("en", "English"),
+    ("eo", "Esperanto"),
+    ("es", "Español"),
+    ("fr", "Français"),
+    ("ga", "Gaeilge"),
+    ("hu", "Magyar"),
+    ("lt", "Lietuvių"),
+    ("pl", "Polski"),
+    ("ru", "Русский"),
+    ("sk", "Slovenčina"),
+    ("uk", "Українська"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 LANGUAGE_COOKIE_NAME = "lang"  # set by the Nuxt app (ui/i18n/nuxti18n.ts)
 
 # The Nuxt app, e.g. "https://www.testu.eu". Empty when it is served on the same

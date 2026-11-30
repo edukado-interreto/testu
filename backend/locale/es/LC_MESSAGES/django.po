@@ -1,0 +1,112 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 20:42+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
+
+#: apps/core/forms.py:9
+msgid "Email"
+msgstr "Correo electrónico"
+
+#: apps/core/forms.py:28
+msgid "E-mail"
+msgstr "Correo electrónico"
+
+#: apps/core/forms.py:37
+msgid "email address"
+msgstr ""
+
+#: apps/core/templates/account/email/email_confirmation_message.txt:1
+#, python-format
+msgid ""
+"Hello,\n"
+"\n"
+"Thanks for signing up for TestU!\n"
+"\n"
+"Please click this link to get your email address verified: %(activate_url)s\n"
+"\n"
+"If you did not register your email with us, you can safely ignore this email "
+"or reply to it to let us know about the situation.\n"
+"\n"
+"Have a great day\n"
+"\n"
+"The TestU team\n"
+msgstr ""
+
+#: apps/core/templates/account/email/email_confirmation_subject.txt:2
+msgid ""
+"\n"
+"Welcome to TestU\n"
+msgstr ""
+
+#: apps/core/templates/auth/login.html:7 apps/core/templates/auth/login.html:76
+msgid "Log in"
+msgstr "Iniciar sesión"
+
+#: apps/core/templates/auth/login.html:38
+msgid "Your e-mail is verified! You can now log in."
+msgstr "¡Tu correo electrónico está verificado! Ahora puedes iniciar sesión."
+
+#: apps/core/templates/auth/login.html:41
+msgid "Your password was successfully reset"
+msgstr "Tu contraseña se ha restablecido correctamente"
+
+#: apps/core/templates/auth/login.html:70
+msgid "Password reset"
+msgstr "Restablecer contraseña"
+
+#: apps/core/templates/auth/login.html:81
+msgid "You don’t have an account yet?"
+msgstr "¿Todavía no tienes una cuenta?"
+
+#: apps/core/templates/auth/login.html:82
+msgid "Sign up"
+msgstr "Regístrate"
+
+#: apps/core/templates/emails/mistake_body.txt:1
+#, python-format
+msgid ""
+"Hi,\n"
+"The user %(reporter)s think there is a mistake in the exercise %(title)s "
+"(https://www.testu.eu%(url)s).\n"
+"Here’s their message:\n"
+"\n"
+"%(message)s\n"
+msgstr ""
+
+#: apps/core/templates/emails/misuse_body.txt:1
+#, python-format
+msgid ""
+"Hi,\n"
+"The user %(reporter)s reported the exercise %(title)s (https://"
+"www.testu.eu%(url)s) with the message:\n"
+"\n"
+"%(message)s\n"
+msgstr ""
+
+#: apps/exercises/models.py:133
+msgid "NO EXAM OR EXERCISE"
+msgstr ""
+
+#: apps/exercises/models.py:201
+msgid "mistake"
+msgstr ""
+
+#: apps/exercises/models.py:202
+msgid "misuse"
+msgstr ""

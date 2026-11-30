@@ -3,6 +3,8 @@
 uv_run := if env("VIRTUAL_ENV", "") == "" { "uv run " } else { "" }
 django := uv_run + "python manage.py"
 port := env("DJANGO_PORT", "8000")
+# Same locales as settings.LANGUAGES
+locales := "cs cy de dsb en eo es fr ga hu lt pl ru sk uk"
 
 default:
     @just --list
@@ -43,6 +45,16 @@ superuser:
 [group('django')]
 urls:
     @{{ django }} show_urls
+
+# Extract the strings to translate into locale/*/LC_MESSAGES/django.po
+[group('i18n')]
+messages:
+    @{{ django }} makemessages {{ prepend("-l ", locales) }} --no-obsolete \
+        --ignore=assets --ignore=.venv
+
+[group('i18n')]
+compilemessages:
+    @{{ django }} compilemessages --ignore=.venv
 
 [group('qa')]
 test *args:

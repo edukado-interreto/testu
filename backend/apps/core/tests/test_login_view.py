@@ -54,3 +54,10 @@ class TestLoginView:
         response = client.get(URL, {"next": "/fr/"})
         assert response.status_code == HTTPStatus.FOUND
         assert response.headers["Location"] == "/fr/"
+
+    def test_language_from_nuxt_cookie(self, client):
+        client.cookies["lang"] = "eo"
+        content = client.get(URL).content.decode()
+        assert '<html lang="eo">' in content
+        assert "Ensaluti" in content
+        assert 'href="/eo/signup"' in content
