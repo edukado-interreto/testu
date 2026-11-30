@@ -19,10 +19,9 @@ class CustomAdapter(DefaultAccountAdapter):
 class EmailBackend(ModelBackend):
     def authenticate(self, request, username=None, password=None, **kwargs):
         if username is None:
-            if kwargs.get("email"):
-                username = kwargs["email"]
-            else:
-                return
+            username = kwargs.get("email")
+        if not username or password is None:
+            return None
         try:
             user = UserModel.objects.get(email__iexact=username)
         except UserModel.DoesNotExist:
