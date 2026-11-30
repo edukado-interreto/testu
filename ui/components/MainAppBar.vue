@@ -6,6 +6,9 @@ const { t } = useI18n()
 const model = defineModel<boolean>()
 
 const home = localePath({ name: "index" })
+const route = useRoute()
+// Django login page, coming back to the current page afterwards
+const loginUrl = computed(() => auth.login_url({ next: route.fullPath }))
 
 const embedded = computed(() => {
   if (!window) return false
@@ -70,8 +73,7 @@ onMounted(async () => {
         class="text-none me-4"
         variant="flat"
         color="grey-lighten-4"
-        :to="localePath({ name: 'login' })"
-        nuxt
+        :href="loginUrl"
       >
         {{ $t("main.login") }}
       </v-btn>

@@ -8,6 +8,11 @@ export default {
     alwaysRedirect: true,
     cookieKey: "lang", // django.conf.settings.LANGUAGE_COOKIE_NAME
     useCookie: true,
+    // Shared with Django (login page) in production:
+    // NUXT_PUBLIC_I18N_DETECT_BROWSER_LANGUAGE_COOKIE_DOMAIN=.testu.eu
+    // NUXT_PUBLIC_I18N_DETECT_BROWSER_LANGUAGE_COOKIE_SECURE=true
+    cookieDomain: null,
+    cookieSecure: false,
   },
   lazy: true,
   strategy: "prefix" as Strategies, // testu.eu/en/

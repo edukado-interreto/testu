@@ -1,22 +1,15 @@
-import makeFetchCookie from "fetch-cookie"
-import * as ofetch from "ofetch"
-
-const fetch_with_cookies = makeFetchCookie(ofetch.$fetch.native)
-const client = $fetch.create({ fetch: fetch_with_cookies })
-
 import { StorageSerializers, useLocalStorage } from "@vueuse/core"
 
-const ACCESS_TOKEN_LIFETIME = 3600 // seconds
 const AS_OBJECT = { serializer: StorageSerializers.object }
 
 export const useAuthStore = defineStore("auth", () => {
-  const requestFetch = useRequestFetch()
-  const AUTH_BASE_URL = `${useRuntimeConfig().public.apiBase}/api/auth`
+  const { apiBase } = useRuntimeConfig().public
+  const client = useBackendFetch("/api/auth/")
 
   const create =
     (method: "get" | "post") =>
     async <T>(url: string, options?: Record<string, any>): Promise<T> => {
-      return await client(`${AUTH_BASE_URL}/${url}`, { method, ...options })
+      return await client(url, { method, ...options })
     }
 
   const $auth = { get: create("get"), post: create("post") }
@@ -26,6 +19,13 @@ export const useAuthStore = defineStore("auth", () => {
 
   // GETTERS
   const logged_in = computed<boolean>(() => user.value !== null)
+
+  // Django login page (backend: apps.core.views.LoginView). It opens the
+  // session then redirects to `next`, a path of this app.
+  const login_url = (query: Record<string, string> = {}) => {
+    const params = new URLSearchParams(query).toString()
+    return `${apiBase}/auth/login/${params ? `?${params}` : ""}`
+  }
 
   // ACTIONS
   const $reset = () => {
@@ -41,10 +41,6 @@ export const useAuthStore = defineStore("auth", () => {
       $reset()
       return false
     }
-  }
-
-  const login = async (credentials: LoginCredential) => {
-    user.value = (await $auth.post<LoginResponse>("login/", { body: credentials })).user
   }
 
   const logout = async () => {
@@ -68,7 +64,7 @@ export const useAuthStore = defineStore("auth", () => {
     $reset,
     check_token,
     logged_in,
-    login,
+    login_url,
     logout,
     user,
     reset_password,

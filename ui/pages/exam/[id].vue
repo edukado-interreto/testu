@@ -55,7 +55,7 @@ const loading = computed(() => {
 })
 
 const login = async () => {
-  await navigateTo(localePath({ name: "login" }))
+  await navigateTo(localePath({ name: "login", query: { next: route.fullPath } }))
 }
 
 // create the submission object to be sent to the server

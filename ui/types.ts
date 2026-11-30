@@ -64,24 +64,8 @@ declare global {
     data: { [k: string]: string }
   }
 
-  type LoginCredential = {
-    email: string
-    password: string
-  }
-
-  type LoginResponse = {
-    access: string
-    refresh: string
-    user: User
-  }
-
   type LogoutResponse = {
     detail: string
-  }
-
-  type RefreshResponse = {
-    access: string
-    refresh: string
   }
 
   /* Models */
