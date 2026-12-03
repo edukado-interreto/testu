@@ -19,6 +19,11 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   i18n,
   modules: ["@nuxtjs/i18n", "@pinia/nuxt"],
-  nitro: { devProxy },
+  nitro: {
+    devProxy,
+    // Backend pages (e.g. the Django login page) are not part of this app:
+    // the crawler must not follow links to them when apiBase is relative.
+    prerender: { ignore: BACKEND_URLS.map((url) => `/${url}/`) },
+  },
   runtimeConfig: { public: { apiBase: "" } }, // or NUXT_PUBLIC_API_BASE
 })
