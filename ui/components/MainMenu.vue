@@ -1,14 +1,34 @@
 <script setup lang="ts">
-const menu = {
+import type { RouteLocationNamedI18n } from "vue-router"
+
+type Item = { icon: string; route: RouteLocationNamedI18n; cls?: string }
+
+const auth = useAuthStore()
+const route = useRoute()
+
+// Below lg, the app bar hides its login/signup buttons: they live here instead.
+// Computed, so that the items follow the session (check_token, logout).
+const menu = computed<Record<string, Item>>(() => ({
   home: { icon: "home", route: { name: "index" } },
-  login: { icon: "login", cls: "d-md-none", route: { name: "login" } },
-  signup: { icon: "account-plus", cls: "d-md-none", route: { name: "signup" } },
+  ...(!auth.logged_in && {
+    // Back to the current page after logging in, like the app bar button
+    login: {
+      icon: "login",
+      cls: "d-lg-none",
+      route: { name: "login", query: { next: route.fullPath } },
+    },
+    signup: {
+      icon: "account-plus",
+      cls: "d-lg-none",
+      route: { name: "signup" },
+    },
+  }),
   my_learning: { icon: "chart-bar", route: { name: "learn" } },
   my_teaching: { icon: "briefcase", route: { name: "teach" } },
   about: { icon: "information", route: { name: "about" } },
   why: { icon: "star-shooting-outline", route: { name: "why" } },
   guide: { icon: "help-circle", route: { name: "guide", hash: "#1_exercise" } },
-}
+}))
 </script>
 
 <template>

@@ -68,7 +68,7 @@ onMounted(async () => {
       </v-menu>
     </v-btn>
 
-    <div v-else class="d-none d-md-block mx-4">
+    <div v-else class="d-none d-lg-block mx-4">
       <v-btn
         class="text-none me-4"
         variant="flat"
@@ -87,7 +87,7 @@ onMounted(async () => {
         {{ $t("main.signup") }}
       </v-btn>
     </div>
-    <v-app-bar-nav-icon class="d-md-none" @click="model = !model" />
+    <v-app-bar-nav-icon class="d-lg-none" @click="model = !model" />
   </v-app-bar>
 </template>
 

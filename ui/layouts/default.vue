@@ -4,7 +4,7 @@ import { useDisplay } from "vuetify"
 const attrs = useAttrs()
 const { mobile } = useDisplay()
 
-const nav_drawer = ref(!mobile)
+const nav_drawer = ref(!mobile.value)
 const embedded = computed(() => window?.location !== window?.parent?.location)
 </script>
 
@@ -16,7 +16,6 @@ const embedded = computed(() => window?.location !== window?.parent?.location)
     :app="!embedded"
     class="d-print-none"
     style="z-index: 1010"
-    mobile-breakpoint="xs"
     :temporary="mobile"
     :location="mobile ? 'right' : 'left'"
     :rail="(attrs.is_editor as boolean) && !mobile"
