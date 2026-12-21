@@ -28,4 +28,4 @@ pdb-shell:
 	docker attach testu-django-1
 
 vue:
-	docker compose run --rm vue yarn build
+	docker compose run --rm vue sh -c "npm install && npm run build"

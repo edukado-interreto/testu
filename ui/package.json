@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "nuxt build --reset netlify",
+    "build": "nuxt build --preset netlify",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "prerender": "nuxt build --prerender",

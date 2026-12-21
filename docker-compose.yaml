@@ -12,7 +12,7 @@ services:
       - .assets:/backend/assets:z
     working_dir: /backend
     environment:
-      DJANGO_PORT: "${DJANGO_PORT}"
+      DJANGO_PORT: "${DJANGO_PORT:-8000}"
     depends_on:
       - postgres
     env_file:
@@ -22,7 +22,7 @@ services:
       - internal
     tty: true
     ports:
-      - 8092:8092
+      - ${DJANGO_PORT:-8000}:${DJANGO_PORT:-8000}
     stdin_open: true
     command: >
       just run

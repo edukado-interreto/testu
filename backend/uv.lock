@@ -930,7 +930,7 @@ requires-dist = [
     { name = "dj-rest-auth", extras = ["with-social"], specifier = ">=7,<8" },
     { name = "django", specifier = "~=5.2.0" },
     { name = "django-allauth", specifier = ">=0.61.1,<0.62" },
-    { name = "django-anymail", extras = ["sendgrid"], specifier = ">=12,<13" },
+    { name = "django-anymail", specifier = ">=12,<13" },
     { name = "django-cors-headers", specifier = ">=4.5.0,<5" },
     { name = "django-extensions", specifier = ">=3.2.3,<4" },
     { name = "django-filter", specifier = ">=24.3,<25" },
